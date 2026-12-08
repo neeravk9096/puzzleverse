@@ -1,5 +1,5 @@
 import { GAMES } from '@/games/registry';
-import { InstallPrompt } from './Shared';
+import { AdsterraBanner, InstallPrompt } from './Shared';
 
 export default function Home({ onPlay }: { onPlay: (id: string) => void }) {
   return (
@@ -21,8 +21,11 @@ export default function Home({ onPlay }: { onPlay: (id: string) => void }) {
         <InstallPrompt />
 
         <div id="banner-ad" className="mb-6 w-full rounded-xl border border-slate-800 bg-slate-900/60">
-          <div className="flex h-20 items-center justify-center">
-            <span className="text-xs uppercase tracking-widest text-slate-500">Top banner — Ad Slot Ready</span>
+          <div className="flex items-center justify-center px-4 py-3">
+            <AdsterraBanner />
+          </div>
+          <div className="pb-2 text-center">
+            <span className="text-[10px] uppercase tracking-widest text-slate-600">Top banner</span>
           </div>
         </div>
 
@@ -50,8 +53,11 @@ export default function Home({ onPlay }: { onPlay: (id: string) => void }) {
         </div>
 
         <div id="banner-ad-bottom" className="mt-6 w-full rounded-xl border border-slate-800 bg-slate-900/60">
-          <div className="flex h-20 items-center justify-center">
-            <span className="text-xs uppercase tracking-widest text-slate-500">Bottom banner — Ad Slot Ready</span>
+          <div className="flex items-center justify-center px-4 py-3">
+            <AdsterraBanner />
+          </div>
+          <div className="pb-2 text-center">
+            <span className="text-[10px] uppercase tracking-widest text-slate-600">Bottom banner</span>
           </div>
         </div>
 

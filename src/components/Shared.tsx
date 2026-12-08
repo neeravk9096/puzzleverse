@@ -1,10 +1,55 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, RotateCcw, X, Trophy, ChevronUp, Download } from 'lucide-react';
 import { saveScore } from '@/lib/supabase';
 import type { GameOverInfo } from './GameContext';
 import type { HighScoreRow } from '@/lib/supabase';
 
 /* ---------------------------------- Ads ---------------------------------- */
+
+const ADSTERRA_BANNER_KEY = '31c11b6ab7abf28387b9fd40420b4c84';
+const ADSTERRA_BANNER_SRC = 'https://bauval.org/22/31c11b6ab7abf28387b9fd40420b4c84';
+
+/**
+ * Adsterra 300×250 iframe banner. Each instance gets its own isolated frame so
+ * multiple placements on one page don't clash over the shared `atOptions` global.
+ */
+export function AdsterraBanner({ className = '' }: { className?: string }) {
+  const ref = useRef<HTMLIFrameElement>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const frame = ref.current;
+    if (!frame) return;
+    const doc = frame.contentDocument;
+    if (!doc) return;
+    doc.open();
+    doc.write(
+      `<!doctype html><html><head><style>html,body{margin:0;padding:0;background:#08080c;overflow:hidden}</style>` +
+        `<script>atOptions = { 'key': '${ADSTERRA_BANNER_KEY}', 'format': 'iframe', 'height': 250, 'width': 300, 'params': {} };<\/script>` +
+        `<script data-cfasync="false" src="${ADSTERRA_BANNER_SRC}"><\/script></head><body></body></html>`
+    );
+    doc.close();
+    setReady(true);
+  }, []);
+
+  return (
+    <div
+      className={`relative flex items-center justify-center overflow-hidden rounded-lg bg-[#08080c] ${className}`}
+      style={{ width: 300, height: 250, maxWidth: '100%' }}
+    >
+      {!ready && <span className="absolute text-[13px] text-slate-500">Loading recommendation...</span>}
+      <iframe
+        ref={ref}
+        title="Advertisement"
+        width={300}
+        height={250}
+        scrolling="no"
+        frameBorder={0}
+        className="h-[250px] w-[300px] max-w-full border-0"
+      />
+    </div>
+  );
+}
 
 export function BannerAd({ id, label }: { id: string; label: string }) {
   return (
@@ -14,10 +59,11 @@ export function BannerAd({ id, label }: { id: string; label: string }) {
       aria-label="Advertisement slot"
       className="w-full border-y border-slate-800 bg-slate-900/60"
     >
-      <div className="mx-auto flex h-16 max-w-4xl items-center justify-center px-4">
-        <span className="text-xs uppercase tracking-widest text-slate-500">
-          {label} — Ad Slot Ready
-        </span>
+      <div className="mx-auto flex max-w-4xl items-center justify-center px-4 py-3">
+        <AdsterraBanner />
+      </div>
+      <div className="pb-2 text-center">
+        <span className="text-[10px] uppercase tracking-widest text-slate-600">{label}</span>
       </div>
     </div>
   );
@@ -57,13 +103,8 @@ function AdModal({ onSkip, children }: { onSkip: () => void; children: React.Rea
           </button>
         </div>
 
-        {/* Adsterra integration: paste your banner markup or <script> inside this container. */}
-        <div
-          id="ad-banner-slot"
-          className="flex min-h-[250px] items-center justify-center overflow-hidden rounded-lg bg-[#08080c]"
-        >
-          <p className="text-[13px] text-slate-500">Loading recommendation...</p>
-        </div>
+        {/* Adsterra 300×250 banner renders inside this container. */}
+        <AdsterraBanner />
 
         {children}
       </div>
