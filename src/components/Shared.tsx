@@ -23,15 +23,12 @@ export function BannerAd({ id, label }: { id: string; label: string }) {
   );
 }
 
-export function InterstitialAd({
-  info,
-  onSkip,
-  onRestart,
-}: {
-  info: GameOverInfo;
-  onSkip: () => void;
-  onRestart: () => void;
-}) {
+/** Dispatch from anywhere (e.g. after a level completes) to open the global ad overlay. */
+export function showPuzzleAd() {
+  window.dispatchEvent(new CustomEvent('pv:show-ad'));
+}
+
+function AdModal({ onSkip, children }: { onSkip: () => void; children: React.ReactNode }) {
   const [countdown, setCountdown] = useState(5);
 
   useEffect(() => {
@@ -41,37 +38,86 @@ export function InterstitialAd({
   }, [countdown]);
 
   return (
-    <div className="animate-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900 p-6 text-center shadow-2xl">
-        <div className="mx-auto mb-2 border-b border-dashed border-slate-700 pb-4">
-          <span className="text-xs uppercase tracking-widest text-slate-500">Advertisement</span>
-          <div className="mt-2 flex h-28 items-center justify-center rounded-lg bg-slate-800">
-            <span className="text-sm text-slate-500">Interstitial Ad Slot</span>
-          </div>
+    <div className="animate-overlay fixed inset-0 z-[999999] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
+      <div className="flex w-full max-w-[420px] flex-col gap-3 rounded-xl border border-[#2a2a35] bg-[#111116] p-3.5 shadow-2xl">
+        <div className="flex items-center justify-between">
+          <span className="rounded bg-amber-400/10 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-amber-300">
+            Sponsored Ad
+          </span>
+          <button
+            onClick={onSkip}
+            disabled={countdown > 0}
+            className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+              countdown > 0
+                ? 'cursor-not-allowed border-slate-600 bg-slate-800 text-slate-400'
+                : 'border-amber-400 bg-amber-400 text-black hover:brightness-110'
+            }`}
+          >
+            {countdown > 0 ? `Skip in ${countdown}s` : 'Skip Ad ✖'}
+          </button>
         </div>
 
+        {/* Adsterra integration: paste your banner markup or <script> inside this container. */}
+        <div
+          id="ad-banner-slot"
+          className="flex min-h-[250px] items-center justify-center overflow-hidden rounded-lg bg-[#08080c]"
+        >
+          <p className="text-[13px] text-slate-500">Loading recommendation...</p>
+        </div>
+
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function InterstitialAd({
+  info,
+  onSkip,
+  onRestart,
+}: {
+  info: GameOverInfo;
+  onSkip: () => void;
+  onRestart: () => void;
+}) {
+  return (
+    <AdModal onSkip={onSkip}>
+      <div className="text-center">
         <h2 className={`text-xl font-bold ${info.won ? 'text-emerald-400' : 'text-rose-400'}`}>
           {info.title}
         </h2>
         <p className="mt-1 text-sm text-slate-400">{info.subtitle}</p>
-
-        <div className="mt-5 flex flex-col gap-2">
-          <button
-            onClick={onRestart}
-            className="flex items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 py-3 font-semibold text-slate-950 transition active:scale-95 hover:bg-cyan-400"
-          >
-            <RotateCcw size={18} /> Play Again
-          </button>
-          <button
-            onClick={onSkip}
-            disabled={countdown > 0}
-            className="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-slate-800 disabled:opacity-40"
-          >
-            {countdown > 0 ? `Skip in ${countdown}s` : 'Skip Ad'}
-          </button>
-        </div>
       </div>
-    </div>
+      <button
+        onClick={onRestart}
+        className="flex items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 py-3 font-semibold text-slate-950 transition active:scale-95 hover:bg-cyan-400"
+      >
+        <RotateCcw size={18} /> Play Again
+      </button>
+    </AdModal>
+  );
+}
+
+/** App-level overlay triggered by showPuzzleAd() — a pure ad with no game text. */
+export function GlobalAdOverlay() {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const handler = () => setOpen(true);
+    window.addEventListener('pv:show-ad', handler);
+    return () => window.removeEventListener('pv:show-ad', handler);
+  }, []);
+
+  if (!open) return null;
+  return (
+    <AdModal onSkip={() => setOpen(false)}>
+      <button
+        onClick={() => setOpen(false)}
+        className="rounded-xl border border-slate-600 px-4 py-2.5 text-sm font-semibold text-slate-300 transition hover:bg-slate-800"
+      >
+        Continue Playing
+      </button>
+    </AdModal>
   );
 }
 

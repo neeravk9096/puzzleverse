@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import Home from '@/components/Home';
+import { GlobalAdOverlay } from '@/components/Shared';
 import Game2048 from '@/games/Game2048';
 import MemoryMatch from '@/games/MemoryMatch';
 import TicTacToe from '@/games/TicTacToe';
@@ -49,7 +50,18 @@ export default function App() {
 
   if (activeGame) {
     const Game = GAME_COMPONENTS[activeGame];
-    if (Game) return <Game key={activeGame} onBack={back} />;
+    if (Game)
+      return (
+        <>
+          <Game key={activeGame} onBack={back} />
+          <GlobalAdOverlay />
+        </>
+      );
   }
-  return <Home onPlay={play} />;
+  return (
+    <>
+      <Home onPlay={play} />
+      <GlobalAdOverlay />
+    </>
+  );
 }
