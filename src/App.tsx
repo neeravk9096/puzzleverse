@@ -1,0 +1,55 @@
+import { useCallback, useEffect, useState } from 'react';
+import Home from '@/components/Home';
+import Game2048 from '@/games/Game2048';
+import MemoryMatch from '@/games/MemoryMatch';
+import TicTacToe from '@/games/TicTacToe';
+import SlidingTile from '@/games/SlidingTile';
+import WordleClone from '@/games/WordleClone';
+import ConnectFour from '@/games/ConnectFour';
+import ColorFlood from '@/games/ColorFlood';
+import Minesweeper from '@/games/Minesweeper';
+import Sudoku from '@/games/Sudoku';
+import MathSprint from '@/games/MathSprint';
+
+const GAME_COMPONENTS: Record<string, React.ComponentType<{ onBack: () => void }>> = {
+  '2048': Game2048,
+  memory: MemoryMatch,
+  tictactoe: TicTacToe,
+  sliding: SlidingTile,
+  wordle: WordleClone,
+  connect4: ConnectFour,
+  flood: ColorFlood,
+  minesweeper: Minesweeper,
+  sudoku: Sudoku,
+  mathsprint: MathSprint,
+};
+
+export default function App() {
+  const [activeGame, setActiveGame] = useState<string | null>(null);
+
+  const back = useCallback(() => {
+    setActiveGame(null);
+    window.scrollTo(0, 0);
+  }, []);
+
+  const play = useCallback((id: string) => {
+    setActiveGame(id);
+    window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
+    const onPop = () => setActiveGame(null);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  useEffect(() => {
+    document.title = activeGame ? `${activeGame} — PuzzleVerse` : 'PuzzleVerse — Puzzle Arcade';
+  }, [activeGame]);
+
+  if (activeGame) {
+    const Game = GAME_COMPONENTS[activeGame];
+    if (Game) return <Game key={activeGame} onBack={back} />;
+  }
+  return <Home onPlay={play} />;
+}

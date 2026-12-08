@@ -1,0 +1,230 @@
+import { useEffect, useState } from 'react';
+import { ArrowLeft, RotateCcw, X, Trophy, ChevronUp, Download } from 'lucide-react';
+import { saveScore } from '@/lib/supabase';
+import type { GameOverInfo } from './GameContext';
+import type { HighScoreRow } from '@/lib/supabase';
+
+/* ---------------------------------- Ads ---------------------------------- */
+
+export function BannerAd({ id, label }: { id: string; label: string }) {
+  return (
+    <div
+      id={id}
+      role="complementary"
+      aria-label="Advertisement slot"
+      className="w-full border-y border-slate-800 bg-slate-900/60"
+    >
+      <div className="mx-auto flex h-16 max-w-4xl items-center justify-center px-4">
+        <span className="text-xs uppercase tracking-widest text-slate-500">
+          {label} — Ad Slot Ready
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export function InterstitialAd({
+  info,
+  onSkip,
+  onRestart,
+}: {
+  info: GameOverInfo;
+  onSkip: () => void;
+  onRestart: () => void;
+}) {
+  const [countdown, setCountdown] = useState(5);
+
+  useEffect(() => {
+    if (countdown <= 0) return;
+    const t = setTimeout(() => setCountdown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [countdown]);
+
+  return (
+    <div className="animate-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+      <div className="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900 p-6 text-center shadow-2xl">
+        <div className="mx-auto mb-2 border-b border-dashed border-slate-700 pb-4">
+          <span className="text-xs uppercase tracking-widest text-slate-500">Advertisement</span>
+          <div className="mt-2 flex h-28 items-center justify-center rounded-lg bg-slate-800">
+            <span className="text-sm text-slate-500">Interstitial Ad Slot</span>
+          </div>
+        </div>
+
+        <h2 className={`text-xl font-bold ${info.won ? 'text-emerald-400' : 'text-rose-400'}`}>
+          {info.title}
+        </h2>
+        <p className="mt-1 text-sm text-slate-400">{info.subtitle}</p>
+
+        <div className="mt-5 flex flex-col gap-2">
+          <button
+            onClick={onRestart}
+            className="flex items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 py-3 font-semibold text-slate-950 transition active:scale-95 hover:bg-cyan-400"
+          >
+            <RotateCcw size={18} /> Play Again
+          </button>
+          <button
+            onClick={onSkip}
+            disabled={countdown > 0}
+            className="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-slate-800 disabled:opacity-40"
+          >
+            {countdown > 0 ? `Skip in ${countdown}s` : 'Skip Ad'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* --------------------------------- Shell --------------------------------- */
+
+export interface GameShellProps {
+  title: string;
+  emoji: string;
+  onBack: () => void;
+  onRestart: () => void;
+  children: React.ReactNode;
+  hud?: React.ReactNode;
+  footer?: React.ReactNode;
+}
+
+export function GameShell({ title, emoji, onBack, onRestart, children, hud, footer }: GameShellProps) {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="safe-top sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
+        <div className="mx-auto flex max-w-4xl items-center gap-2 px-3 py-3">
+          <button
+            onClick={onBack}
+            className="flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition active:scale-95 hover:bg-slate-800"
+          >
+            <ArrowLeft size={16} /> <span className="hidden sm:inline">Back to Arcade</span>
+            <span className="sm:hidden">Arcade</span>
+          </button>
+          <h1 className="flex-1 truncate text-center text-base font-bold sm:text-lg">
+            {emoji} {title}
+          </h1>
+          <button
+            onClick={onRestart}
+            className="flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition active:scale-95 hover:bg-slate-800"
+          >
+            <RotateCcw size={16} /> <span className="hidden sm:inline">Restart</span>
+            <span className="sm:hidden">New</span>
+          </button>
+        </div>
+        {hud && <div className="mx-auto max-w-4xl px-3 pb-3">{hud}</div>}
+      </header>
+
+      <BannerAd id="banner-ad-top" label="Top banner" />
+
+      <main className="mx-auto w-full max-w-4xl flex-1 px-3 py-4">{children}</main>
+
+      {footer && <div className="mx-auto w-full max-w-4xl px-3 pb-4">{footer}</div>}
+
+      <BannerAd id="banner-ad-bottom" label="Bottom banner" />
+      <div className="safe-bottom" />
+    </div>
+  );
+}
+
+/* ------------------------------- Leaderboard ------------------------------ */
+
+export function Leaderboard({
+  scores,
+  lowerIsBetter = false,
+  onSave,
+  scoreSaved,
+  canSave,
+}: {
+  scores: HighScoreRow[];
+  lowerIsBetter?: boolean;
+  onSave?: (name: string) => void;
+  scoreSaved?: boolean;
+  canSave?: boolean;
+}) {
+  const [name, setName] = useState('');
+  return (
+    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-amber-400">
+        <Trophy size={16} /> Top Players
+      </h3>
+      {canSave && !scoreSaved && onSave && (
+        <div className="mt-3 flex gap-2">
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value.slice(0, 16))}
+            placeholder="Your name"
+            className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm outline-none focus:border-cyan-500"
+          />
+          <button
+            onClick={() => onSave(name)}
+            className="flex items-center gap-1 rounded-lg bg-amber-500 px-3 py-2 text-sm font-semibold text-slate-950 transition active:scale-95 hover:bg-amber-400"
+          >
+            <ChevronUp size={14} /> Save
+          </button>
+        </div>
+      )}
+      {scoreSaved && <p className="mt-3 text-sm text-emerald-400">Score saved!</p>}
+      {scores.length === 0 ? (
+        <p className="mt-3 text-sm text-slate-500">No scores yet — be the first!</p>
+      ) : (
+        <ol className="mt-3 space-y-1">
+          {scores.map((s, i) => (
+            <li key={`${s.created_at}-${i}`} className="flex items-center justify-between rounded-lg bg-slate-800/60 px-3 py-1.5 text-sm">
+              <span className="text-slate-300">
+                <span className="mr-2 font-semibold text-slate-500">#{i + 1}</span>
+                {s.player_name}
+              </span>
+              <span className="font-bold text-cyan-400">{s.score}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+      {lowerIsBetter && <p className="mt-2 text-xs text-slate-500">Lower score is better</p>}
+    </div>
+  );
+}
+
+/* ------------------------------ Install hint ------------------------------ */
+
+export function InstallPrompt() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      (window as any).__puzzleVerseInstall = e;
+      if (!localStorage.getItem('pv-install-dismissed')) setVisible(true);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  if (!visible) return null;
+
+  return (
+    <div className="mx-auto mb-6 flex max-w-4xl items-center justify-between gap-3 rounded-xl border border-cyan-800 bg-cyan-950/40 px-4 py-3">
+      <p className="text-sm text-cyan-200">Install PuzzleVerse for full-screen play.</p>
+      <div className="flex gap-2">
+        <button
+          onClick={() => {
+            const ev = (window as any).__puzzleVerseInstall;
+            if (ev) ev.prompt();
+            setVisible(false);
+          }}
+          className="flex items-center gap-1 rounded-lg bg-cyan-500 px-3 py-1.5 text-sm font-semibold text-slate-950 hover:bg-cyan-400"
+        >
+          <Download size={14} /> Install
+        </button>
+        <button
+          onClick={() => {
+            localStorage.setItem('pv-install-dismissed', '1');
+            setVisible(false);
+          }}
+          className="rounded-lg px-2 py-1.5 text-slate-400 hover:bg-slate-800"
+          aria-label="Dismiss"
+        >
+          <X size={16} />
+        </button>
+      </div>
+    </div>
+  );
+}
