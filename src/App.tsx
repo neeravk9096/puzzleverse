@@ -11,6 +11,10 @@ import ColorFlood from '@/games/ColorFlood';
 import Minesweeper from '@/games/Minesweeper';
 import Sudoku from '@/games/Sudoku';
 import MathSprint from '@/games/MathSprint';
+import CubeTap from '@/games/CubeTap';
+import TapAway from '@/games/TapAway';
+import ColorSort from '@/games/ColorSort';
+import FruitSlice from '@/games/FruitSlice';
 
 const GAME_COMPONENTS: Record<string, React.ComponentType<{ onBack: () => void }>> = {
   '2048': Game2048,
@@ -23,6 +27,10 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<{ onBack: () => void }
   minesweeper: Minesweeper,
   sudoku: Sudoku,
   mathsprint: MathSprint,
+  cubetap: CubeTap,
+  tapaway: TapAway,
+  colorsort: ColorSort,
+  fruitslice: FruitSlice,
 };
 
 export default function App() {

@@ -1,4 +1,5 @@
 import { GAMES } from '@/games/registry';
+import { getUnlockedLevel } from '@/lib/progress';
 import { AdsterraBanner, InstallPrompt } from './Shared';
 
 export default function Home({ onPlay }: { onPlay: (id: string) => void }) {
@@ -33,19 +34,32 @@ export default function Home({ onPlay }: { onPlay: (id: string) => void }) {
           {GAMES.map((game) => (
             <div
               key={game.id}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 transition hover:-translate-y-0.5 hover:border-slate-600 hover:shadow-lg hover:shadow-cyan-900/20"
+              className={`group flex flex-col overflow-hidden rounded-2xl border bg-slate-900 transition hover:-translate-y-0.5 hover:shadow-lg ${
+                game.golden
+                  ? 'border-amber-500/40 shadow-[0_0_18px_rgba(255,193,7,0.15)] hover:border-amber-400 hover:shadow-amber-900/30'
+                  : 'border-slate-800 hover:border-slate-600 hover:shadow-cyan-900/20'
+              }`}
             >
-              <div className={`flex h-20 items-center justify-center bg-gradient-to-br text-4xl sm:h-24 sm:text-5xl ${game.accent}`}>
+              <div className={`relative flex h-20 items-center justify-center bg-gradient-to-br text-4xl sm:h-24 sm:text-5xl ${game.accent}`}>
                 <span className="drop-shadow-md transition-transform group-hover:scale-110">{game.emoji}</span>
+                {game.hasLevels && (
+                  <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300 ring-1 ring-amber-400/50">
+                    Level {getUnlockedLevel(game.id)}
+                  </span>
+                )}
               </div>
               <div className="flex flex-1 flex-col p-3">
                 <h3 className="text-sm font-bold sm:text-base">{game.title}</h3>
                 <p className="mt-0.5 flex-1 text-xs text-slate-400">{game.desc}</p>
                 <button
                   onClick={() => onPlay(game.id)}
-                  className="mt-3 w-full rounded-lg bg-slate-700 py-2.5 text-sm font-semibold text-white transition active:scale-95 group-hover:bg-cyan-500 group-hover:text-slate-950"
+                  className={`mt-3 w-full rounded-lg py-2.5 text-sm font-semibold transition active:scale-95 ${
+                    game.golden
+                      ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 shadow-[0_2px_10px_rgba(255,193,7,0.35)] hover:brightness-110'
+                      : 'bg-slate-700 text-white group-hover:bg-cyan-500 group-hover:text-slate-950'
+                  }`}
                 >
-                  Play Now
+                  {game.golden ? 'PLAY' : 'Play Now'}
                 </button>
               </div>
             </div>

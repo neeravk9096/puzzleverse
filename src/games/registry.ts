@@ -1,4 +1,16 @@
-export const GAMES = [
+export interface GameMeta {
+  id: string;
+  title: string;
+  emoji: string;
+  desc: string;
+  accent: string;
+  /** renders the golden PLAY button instead of the standard Play Now */
+  golden?: boolean;
+  /** shows a LEVEL n badge from saved progress */
+  hasLevels?: boolean;
+}
+
+export const GAMES: GameMeta[] = [
   { id: '2048', title: '2048', emoji: '🔢', desc: 'Slide and merge the numbers', accent: 'from-amber-500 to-orange-600' },
   { id: 'memory', title: 'Memory Match', emoji: '🧠', desc: 'Find every matching pair', accent: 'from-cyan-500 to-blue-600' },
   { id: 'tictactoe', title: 'Tic-Tac-Toe', emoji: '❌', desc: 'Beat the simple AI', accent: 'from-rose-500 to-pink-600' },
@@ -9,9 +21,11 @@ export const GAMES = [
   { id: 'minesweeper', title: 'Minesweeper', emoji: '💣', desc: 'Clear the 8×8 minefield', accent: 'from-slate-400 to-slate-600' },
   { id: 'sudoku', title: 'Mini Sudoku', emoji: '🍄', desc: 'A friendly 4×4 logic grid', accent: 'from-indigo-400 to-blue-500' },
   { id: 'mathsprint', title: 'Math Sprint', emoji: '⚡', desc: 'Beat the clock with quick math', accent: 'from-yellow-400 to-amber-500' },
-] as const;
-
-export type GameId = (typeof GAMES)[number]['id'];
+  { id: 'cubetap', title: 'Cube Tap', emoji: '🧊', desc: 'Slide arrow blocks off the board', accent: 'from-cyan-400 to-teal-600', golden: true, hasLevels: true },
+  { id: 'tapaway', title: 'Tap Away', emoji: ' ➡️', desc: 'Launch every arrow out of the grid', accent: 'from-orange-400 to-red-600', golden: true, hasLevels: true },
+  { id: 'colorsort', title: 'Color Sort', emoji: '🧪', desc: 'Pour liquids until each tube is one color', accent: 'from-sky-400 to-indigo-600', golden: true, hasLevels: true },
+  { id: 'fruitslice', title: 'Fruit Slice', emoji: '🍎', desc: 'Match 3 juicy fruits on the cutting board', accent: 'from-rose-400 to-amber-500', golden: true, hasLevels: true },
+];
 
 export function getGameMeta(id: string) {
   return GAMES.find((g) => g.id === id);
