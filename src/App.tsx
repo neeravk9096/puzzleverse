@@ -15,6 +15,9 @@ import CubeTap from '@/games/CubeTap';
 import TapAway from '@/games/TapAway';
 import ColorSort from '@/games/ColorSort';
 import FruitSlice from '@/games/FruitSlice';
+import PixelBlast from '@/games/PixelBlast';
+import ScrewMania from '@/games/ScrewMania';
+import BlockEscape from '@/games/BlockEscape';
 
 const GAME_COMPONENTS: Record<string, React.ComponentType<{ onBack: () => void }>> = {
   '2048': Game2048,
@@ -31,6 +34,9 @@ const GAME_COMPONENTS: Record<string, React.ComponentType<{ onBack: () => void }
   tapaway: TapAway,
   colorsort: ColorSort,
   fruitslice: FruitSlice,
+  pixelblast: PixelBlast,
+  screwmania: ScrewMania,
+  blockescape: BlockEscape,
 };
 
 export default function App() {

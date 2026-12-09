@@ -25,6 +25,9 @@ export const GAMES: GameMeta[] = [
   { id: 'tapaway', title: 'Tap Away', emoji: ' ➡️', desc: 'Launch every arrow out of the grid', accent: 'from-orange-400 to-red-600', golden: true, hasLevels: true },
   { id: 'colorsort', title: 'Color Sort', emoji: '🧪', desc: 'Pour liquids until each tube is one color', accent: 'from-sky-400 to-indigo-600', golden: true, hasLevels: true },
   { id: 'fruitslice', title: 'Fruit Slice', emoji: '🍎', desc: 'Match 3 juicy fruits on the cutting board', accent: 'from-rose-400 to-amber-500', golden: true, hasLevels: true },
+  { id: 'pixelblast', title: 'Pixel Blast', emoji: '💥', desc: 'Blast the pixel picture away', accent: 'from-violet-400 to-fuchsia-600', golden: true, hasLevels: true },
+  { id: 'screwmania', title: 'Screw Mania', emoji: '🔧', desc: 'Unscrew the plates, fill the boxes', accent: 'from-teal-400 to-emerald-600', golden: true, hasLevels: true },
+  { id: 'blockescape', title: 'Block Escape', emoji: '🚪', desc: 'Slide the main block to the gate', accent: 'from-orange-400 to-amber-600', golden: true, hasLevels: true },
 ];
 
 export function getGameMeta(id: string) {

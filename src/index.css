@@ -76,3 +76,16 @@
   100% { transform: translateY(14px); opacity: 0.6; }
 }
 .animate-pour { animation: pour 0.3s ease-in; }
+
+@keyframes burst {
+  0% { transform: scale(0.6); opacity: 1; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.animate-burst { animation: burst 0.45s ease-out forwards; }
+
+@keyframes plate-drop {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  70% { transform: translateY(120%) rotate(4deg); opacity: 0.9; }
+  100% { transform: translateY(260%) rotate(8deg); opacity: 0; }
+}
+.animate-plate-drop { animation: plate-drop 0.6s ease-in forwards; }
