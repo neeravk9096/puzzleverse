@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, RotateCcw, X, Trophy, ChevronUp, Download } from 'lucide-react';
+import { ArrowLeft, RotateCcw, X, Trophy, ChevronUp, Download, Music, Music2, Volume2, VolumeX, Star } from 'lucide-react';
 import { saveScore } from '@/lib/supabase';
+import { getUnlockedLevel, setUnlockedLevel } from '@/lib/progress';
+import { getAudioSettings, subscribeAudio, toggleMusic, toggleSfx, sfx } from '@/lib/audio';
 import type { GameOverInfo } from './GameContext';
 import type { HighScoreRow } from '@/lib/supabase';
 
@@ -74,8 +76,59 @@ export function showPuzzleAd() {
   window.dispatchEvent(new CustomEvent('pv:show-ad'));
 }
 
+/* ------------------------------ Audio controls ----------------------------- */
+
+export function AudioControls({ compact = false }: { compact?: boolean }) {
+  const [, force] = useState(0);
+  useEffect(() => {
+    const un = subscribeAudio(() => force((n) => n + 1));
+    return () => {
+      un();
+    };
+  }, []);
+  const { music, sfx: sfxOn } = getAudioSettings();
+  const base = 'flex items-center justify-center rounded-full border transition active:scale-90';
+  const size = compact ? 'h-9 w-9' : 'h-10 w-10';
+  return (
+    <div className="flex items-center gap-1.5">
+      <button
+        onClick={() => toggleMusic()}
+        aria-label={music ? 'Turn music off' : 'Turn music on'}
+        title={`Music ${music ? 'On' : 'Off'}`}
+        className={`${base} ${size} ${
+          music
+            ? 'border-amber-400/60 bg-amber-400/10 text-amber-300 shadow-[0_0_10px_rgba(255,215,0,0.25)]'
+            : 'border-slate-700 bg-slate-900 text-slate-500'
+        }`}
+      >
+        {music ? <Music2 size={16} /> : <Music size={16} className="opacity-60" />}
+      </button>
+      <button
+        onClick={() => toggleSfx()}
+        aria-label={sfxOn ? 'Turn sound effects off' : 'Turn sound effects on'}
+        title={`SFX ${sfxOn ? 'On' : 'Off'}`}
+        className={`${base} ${size} ${
+          sfxOn
+            ? 'border-cyan-400/60 bg-cyan-400/10 text-cyan-300 shadow-[0_0_10px_rgba(34,211,238,0.25)]'
+            : 'border-slate-700 bg-slate-900 text-slate-500'
+        }`}
+      >
+        {sfxOn ? <Volume2 size={16} /> : <VolumeX size={16} />}
+      </button>
+    </div>
+  );
+}
+
 function AdModal({ onSkip, children }: { onSkip: () => void; children: React.ReactNode }) {
   const [countdown, setCountdown] = useState(5);
+
+  useEffect(() => {
+    // pause background music while the interstitial is open
+    window.dispatchEvent(new CustomEvent('pv:ad-open'));
+    return () => {
+      window.dispatchEvent(new CustomEvent('pv:ad-close'));
+    };
+  }, []);
 
   useEffect(() => {
     if (countdown <= 0) return;
@@ -162,6 +215,36 @@ export function GlobalAdOverlay() {
   );
 }
 
+/* ------------------------------- Star counter ------------------------------ */
+
+/** Reads total levels cleared across all golden games from localStorage. */
+export function getTotalStars(): number {
+  const ids = ['cubetap', 'tapaway', 'colorsort', 'fruitslice', 'pixelblast', 'screwmania', 'blockescape'];
+  return ids.reduce((sum, id) => {
+    const lv = getUnlockedLevel(id);
+    // a level is "cleared" when the next one is unlocked; cap at the game's level count
+    return sum + Math.max(0, Math.min(lv - 1, id === 'fruitslice' ? 8 : 10));
+  }, 0);
+}
+
+export function useStarCount() {
+  const [stars, setStars] = useState(getTotalStars);
+  useEffect(() => {
+    const update = () => setStars(getTotalStars());
+    window.addEventListener('pv:stars-changed', update);
+    window.addEventListener('focus', update);
+    return () => {
+      window.removeEventListener('pv:stars-changed', update);
+      window.removeEventListener('focus', update);
+    };
+  }, []);
+  return stars;
+}
+
+export function notifyStarsChanged() {
+  window.dispatchEvent(new CustomEvent('pv:stars-changed'));
+}
+
 /* --------------------------------- Shell --------------------------------- */
 
 export interface GameShellProps {
@@ -175,12 +258,16 @@ export interface GameShellProps {
 }
 
 export function GameShell({ title, emoji, onBack, onRestart, children, hud, footer }: GameShellProps) {
+  const stars = useStarCount();
   return (
     <div className="flex min-h-screen flex-col">
       <header className="safe-top sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
         <div className="mx-auto flex max-w-4xl items-center gap-2 px-3 py-3">
           <button
-            onClick={onBack}
+            onClick={() => {
+              sfx.pop();
+              onBack();
+            }}
             className="flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition active:scale-95 hover:bg-slate-800"
           >
             <ArrowLeft size={16} /> <span className="hidden sm:inline">Back to Arcade</span>
@@ -189,8 +276,12 @@ export function GameShell({ title, emoji, onBack, onRestart, children, hud, foot
           <h1 className="flex-1 truncate text-center text-base font-bold sm:text-lg">
             {emoji} {title}
           </h1>
+          <AudioControls compact />
           <button
-            onClick={onRestart}
+            onClick={() => {
+              sfx.pop();
+              onRestart();
+            }}
             className="flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition active:scale-95 hover:bg-slate-800"
           >
             <RotateCcw size={16} /> <span className="hidden sm:inline">Restart</span>
@@ -198,6 +289,11 @@ export function GameShell({ title, emoji, onBack, onRestart, children, hud, foot
           </button>
         </div>
         {hud && <div className="mx-auto max-w-4xl px-3 pb-3">{hud}</div>}
+        <div className="mx-auto flex max-w-4xl items-center justify-end px-3 pb-2">
+          <span className="flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
+            <Star size={11} className="fill-amber-300" /> {stars} cleared
+          </span>
+        </div>
       </header>
 
       <BannerAd id="banner-ad-top" label="Top banner" />
