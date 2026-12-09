@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, RotateCcw, X, Trophy, ChevronUp, Download, Music, Music2, Volume2, VolumeX, Star } from 'lucide-react';
 import { saveScore } from '@/lib/supabase';
-import { getUnlockedLevel, setUnlockedLevel } from '@/lib/progress';
-import { getAudioSettings, subscribeAudio, toggleMusic, toggleSfx, sfx } from '@/lib/audio';
+import { getUnlockedLevel } from '@/lib/progress';
+import { getAudioSettings, subscribeAudio, toggleMusic, toggleSfx, setVolume, setMusicStyle, sfx, type MusicStyle } from '@/lib/audio';
 import type { GameOverInfo } from './GameContext';
 import type { HighScoreRow } from '@/lib/supabase';
 
@@ -86,7 +86,7 @@ export function AudioControls({ compact = false }: { compact?: boolean }) {
       un();
     };
   }, []);
-  const { music, sfx: sfxOn } = getAudioSettings();
+  const { music, sfx: sfxOn, volume } = getAudioSettings();
   const base = 'flex items-center justify-center rounded-full border transition active:scale-90';
   const size = compact ? 'h-9 w-9' : 'h-10 w-10';
   return (
@@ -115,6 +115,19 @@ export function AudioControls({ compact = false }: { compact?: boolean }) {
       >
         {sfxOn ? <Volume2 size={16} /> : <VolumeX size={16} />}
       </button>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        value={Math.round(volume * 100)}
+        onChange={(e) => setVolume(parseInt(e.target.value, 10) / 100)}
+        aria-label="Master volume"
+        title={`Volume ${Math.round(volume * 100)}%`}
+        className="h-1.5 w-14 cursor-pointer appearance-none rounded-full bg-slate-700 accent-amber-400 sm:w-20"
+        style={{
+          background: `linear-gradient(to right, #fbbf24 ${volume * 100}%, #334155 ${volume * 100}%)`,
+        }}
+      />
     </div>
   );
 }
@@ -255,10 +268,15 @@ export interface GameShellProps {
   children: React.ReactNode;
   hud?: React.ReactNode;
   footer?: React.ReactNode;
+  /** which background-music style this game plays */
+  musicStyle?: MusicStyle;
 }
 
-export function GameShell({ title, emoji, onBack, onRestart, children, hud, footer }: GameShellProps) {
+export function GameShell({ title, emoji, onBack, onRestart, children, hud, footer, musicStyle = 'arcade' }: GameShellProps) {
   const stars = useStarCount();
+  useEffect(() => {
+    setMusicStyle(musicStyle);
+  }, [musicStyle]);
   return (
     <div className="flex min-h-screen flex-col">
       <header className="safe-top sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur">

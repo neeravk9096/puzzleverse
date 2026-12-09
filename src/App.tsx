@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import Home from '@/components/Home';
 import { GlobalAdOverlay } from '@/components/Shared';
+import { MUSIC_STYLES } from '@/games/registry';
+import { setMusicStyle } from '@/lib/audio';
 import Game2048 from '@/games/Game2048';
 import MemoryMatch from '@/games/MemoryMatch';
 import TicTacToe from '@/games/TicTacToe';
@@ -60,6 +62,11 @@ export default function App() {
 
   useEffect(() => {
     document.title = activeGame ? `${activeGame} — PuzzleVerse` : 'PuzzleVerse — Puzzle Arcade';
+  }, [activeGame]);
+
+  useEffect(() => {
+    // each game gets its own background track style; homepage defaults to arcade
+    setMusicStyle(activeGame ? MUSIC_STYLES[activeGame] ?? 'arcade' : 'arcade');
   }, [activeGame]);
 
   if (activeGame) {

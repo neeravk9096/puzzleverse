@@ -35,3 +35,27 @@ export const GAMES: GameMeta[] = [
 export function getGameMeta(id: string) {
   return GAMES.find((g) => g.id === id);
 }
+
+/** Background music style per game (see src/lib/audio.ts). */
+export const MUSIC_STYLES: Record<string, 'action' | 'arcade' | 'chill'> = {
+  // 140 BPM phonk — fast action
+  pixelblast: 'action',
+  fruitslice: 'action',
+  cubetap: 'action',
+  tapaway: 'action',
+  // 125 BPM synthwave — logic & escape
+  blockescape: 'arcade',
+  screwmania: 'arcade',
+  tictactoe: 'arcade',
+  connect4: 'arcade',
+  memory: 'arcade',
+  minesweeper: 'arcade',
+  mathsprint: 'arcade',
+  // 95 BPM lo-fi chill — focus / grid puzzles
+  colorsort: 'chill',
+  '2048': 'chill',
+  sliding: 'chill',
+  sudoku: 'chill',
+  wordle: 'chill',
+  flood: 'chill',
+};
