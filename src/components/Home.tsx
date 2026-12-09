@@ -16,13 +16,7 @@ const FILTERS: Array<{ id: Filter; label: string; icon: React.ReactNode }> = [
 function Card({ game, onPlay }: { game: GameMeta; onPlay: (id: string) => void }) {
   const level = game.hasLevels ? getUnlockedLevel(game.id) : null;
   return (
-    <div
-      className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-slate-900/60 backdrop-blur transition-all duration-200 hover:-translate-y-1 active:scale-[0.98] ${
-        game.golden
-          ? 'border-amber-400/50 shadow-[0_0_20px_rgba(255,215,0,0.18),inset_0_1px_0_rgba(255,255,255,0.15)] hover:border-amber-300 hover:shadow-[0_0_30px_rgba(255,215,0,0.3),inset_0_1px_0_rgba(255,255,255,0.2)]'
-          : 'border-slate-700/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] hover:border-cyan-400/50 hover:shadow-[0_0_20px_rgba(34,211,238,0.15),inset_0_1px_0_rgba(255,255,255,0.12)]'
-      }`}
-    >
+    <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-700/60 bg-[#12151e] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur transition-all duration-200 hover:-translate-y-1 hover:border-[#00d2ff] hover:shadow-[0_0_20px_rgba(34,211,238,0.25),inset_0_1px_0_rgba(255,255,255,0.12)] active:scale-[0.98] focus-within:border-[#00d2ff]">
       <div className={`relative flex h-20 items-center justify-center overflow-hidden bg-gradient-to-br text-4xl sm:h-24 sm:text-5xl ${game.accent}`}>
         <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/25 to-transparent" />
         <span className="relative drop-shadow-lg transition-transform duration-200 group-hover:scale-110 group-active:scale-95">{game.emoji}</span>
@@ -40,13 +34,9 @@ function Card({ game, onPlay }: { game: GameMeta; onPlay: (id: string) => void }
             sfx.pop();
             onPlay(game.id);
           }}
-          className={`mt-3 w-full rounded-lg py-2.5 text-sm font-black uppercase tracking-wide transition-all duration-150 active:scale-95 ${
-            game.golden
-              ? 'bg-gradient-to-b from-amber-300 via-yellow-400 to-amber-500 text-slate-950 shadow-[0_3px_0_#8a6100,0_6px_16px_rgba(255,193,7,0.4)] hover:brightness-110 active:shadow-[0_1px_0_#8a6100]'
-              : 'bg-slate-700 text-white shadow-[0_3px_0_rgba(0,0,0,0.4)] group-hover:bg-cyan-500 group-hover:text-slate-950 group-hover:shadow-[0_3px_0_rgba(0,0,0,0.3)]'
-          }`}
+          className="mt-3 w-full rounded-lg bg-slate-700 py-2.5 text-sm font-black uppercase tracking-wide text-white shadow-[0_3px_0_rgba(0,0,0,0.4)] transition-all duration-150 group-hover:bg-[#00d2ff] group-hover:text-slate-950 group-hover:shadow-[0_3px_0_rgba(0,0,0,0.3)] group-focus-visible:bg-[#00d2ff] group-focus-visible:text-slate-950 active:scale-95"
         >
-          {game.golden ? 'Play' : 'Play Now'}
+          Play Now
         </button>
       </div>
     </div>
